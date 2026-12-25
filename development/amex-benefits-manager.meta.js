@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Amex Benefits Manager · development
 // @namespace    urn:amex-benefits-manager:development
-// @version      0.2.1
-// @description  Read-only benefits diagnostics. Revision 8af58545708be27d7ef14e4c768c6c932940786c
+// @version      0.2.2
+// @description  Read-only benefits diagnostics. Revision c7ef0b9246706b358a8734979cf53257fc79fbf4
 // @match        https://global.americanexpress.com/overview*
 // @run-at       document-idle
 // @noframes
