@@ -1,10 +1,10 @@
 # Personal tracker protocol 1
 
-Benefits Helper development 0.5.1 uses Apps Script connector 1 and archive `abm` version 1, unchanged from 0.5.0. One publishing installation and one private spreadsheet per project. Devices reading the spreadsheet do not need Amex or the script. [Setup and recovery](google-sheets-setup.md).
+Benefits Helper development 0.5.3 uses connector protocol 1 and archive `abm` version 1. The published 0.5.3 connector also accepts USD credit balances above a positive allowance, including signed net use. Redeploy its Code.gs to handle these records with an older project. Ordinary version 1 data stays compatible. One publishing installation and one private spreadsheet per project. Devices reading the spreadsheet do not need Amex or the script. [Setup and recovery](google-sheets-setup.md).
 
 ## Boundaries
 
-A separate opt-in saves the latest complete matched observation locally. Google publication requires an isolated Tampermonkey runtime, a private pairing, a successful example and selected saved logins. The publisher uses the existing local observation boundary. No Google error or action triggers an Amex read. The site script can inspect the normal card store, the frame identity and the two existing responses. It has no manager calls or Google code. An isolated controller retains the keys, UI, frame lifecycle and storage. Neither this separation nor a nickname proves continuous authentication.
+A separate opt-in saves the latest complete matched observation locally. Google publication requires an isolated Tampermonkey runtime, a private pairing, a successful example and selected saved logins. For guided pairing, the isolated controller generates a device key locally and copies the server configuration only at the owner’s request. The browser never needs a credential pasted from the clipboard. Only complete matched observations enter the publishing queue. Partial visit readings stay outside it. No Google error or action triggers an Amex read. The site script can inspect the normal card store, the frame identity and the two existing responses. It has no manager calls or Google code. An isolated controller retains the keys, UI, frame lifecycle and storage. Neither this separation nor a nickname proves continuous authentication.
 
 ## Wire format
 
@@ -29,7 +29,7 @@ Both a proof check before the script lock and a second check inside the lock pre
 | Card | Random `id`, `product`, string `lastFive` or empty, `type`, `observation`, `attempt` |
 | Observation | Random `id`, per-card `order`, `observedAt`, `observedDay`, `benefits`, `periods`, optional prior credit dates in a required `boundaries` array |
 | Benefit | Random `id`, portable `join` or null, original safe text `title`, monetary or secondary `role`, enrollment-credit `gap` eligibility, `enrollment`, `airline` |
-| Period | `join`, `kind`, `unit`, `start`, `end`, `used`, `target`, `remaining`, `offer` or null. USD uses integer cents. Visits use integer counts. An unavailable tracker has no amount record. |
+| Period | `join`, `kind`, `unit`, `start`, `end`, `used`, `target`, `remaining`, `offer` or null. USD uses integer cents. Visits use integer counts. An unavailable tracker has no amount record. A credit may report remaining above its positive target and may then have negative used cents. Preserve the reported numbers. Other rows require nonnegative values and exact reconciliation. |
 | Attempt | `at` and `status` of accepted or failed. A failure leaves the observation untouched. |
 | Preferences | Login `nickname`, usage filter `usage`, `cardNames`, `hiddenCards`, benefit `aliases` and `visibility` rules. A rule with `card: null` applies within this login. A card rule takes precedence. |
 

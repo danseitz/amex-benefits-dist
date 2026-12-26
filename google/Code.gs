@@ -1,4 +1,4 @@
-// Benefits Helper · connector 1 · 32c38a5b6dbd7c6efd4e4fb3e487fcde4bc6b7e8
+// Benefits Helper · connector 1 · e25ae6ffcc6be7f6a9f2688bc151659585148fb1
 var Abm = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -60,6 +60,11 @@ var Abm = (() => {
     "action_external_site",
     ...actions.values()
   ];
+  var excessCredit = (t) => t.kind === "credit" && t.target > 0 && t.remaining > t.target;
+  function validAmounts(t) {
+    const { target, used, remaining } = t;
+    return [target, used, remaining].every(Number.isSafeInteger) && target >= 0 && remaining >= 0 && (excessCredit(t) || used >= 0 && target === used + remaining);
+  }
   var exact = (x, keys) => record(x) && Object.keys(x).length === keys.split(" ").length && keys.split(" ").every((k) => Object.hasOwn(x, k));
 
   // src/library.mjs
@@ -126,7 +131,7 @@ var Abm = (() => {
         }
         const periods = /* @__PURE__ */ new Set(), boundaries = /* @__PURE__ */ new Set();
         for (const t of o.periods) {
-          check(exact(t, "join kind unit start end used target remaining offer") && period(t) && ["credit", "threshold", "visits"].includes(t.kind) && t.unit === (t.kind === "visits" ? "visits" : "USD cents") && amount(t.target) && amount(t.used) && amount(t.remaining) && t.target === t.used + t.remaining && (t.offer === null || t.kind === "threshold" && amount(t.offer) && t.offer > 0));
+          check(exact(t, "join kind unit start end used target remaining offer") && period(t) && ["credit", "threshold", "visits"].includes(t.kind) && t.unit === (t.kind === "visits" ? "visits" : "USD cents") && validAmounts(t) && amount(t.target) && amount(Math.abs(t.used)) && amount(t.remaining) && (t.offer === null || t.kind === "threshold" && amount(t.offer) && t.offer > 0));
           const key2 = [t.join, t.kind, t.start, t.end].join("/");
           check(!periods.has(key2));
           periods.add(key2);
@@ -168,7 +173,7 @@ var Abm = (() => {
         return credits.length ? credits : other.length ? other : group;
       }, item = function(group, t = null, kind = "benefit") {
         const strings = (key2) => [...new Set(group.map((x) => x[key2]).filter(Boolean))].join(" / ");
-        const filtered = t && t.kind === "credit" && t.target > 0 && (p.usage === "full" ? t.remaining === 0 : p.usage !== null && t.used * 100 > t.target * p.usage);
+        const filtered = t && t.kind === "credit" && t.target > 0 && !excessCredit(t) && (p.usage === "full" ? t.remaining === 0 : p.usage !== null && t.used * 100 > t.target * p.usage);
         return {
           kind,
           t,
