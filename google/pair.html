@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Pair a private Google tracker · Benefits Helper</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3ef;color:#173e3d;font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:40px auto;padding:clamp(20px,5vw,42px);background:#fff;border:1px solid #c5d8d1;border-radius:18px}
+h1{font:500 34px/1.16 Georgia,serif;margin:6px 0 12px}small{font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#286655}
+label{display:block;margin:16px 0 4px;font-size:14px;font-weight:650}p{margin:8px 0 16px}
+input,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid #789998;background:#fff;color:inherit;font:15px/1.4 monospace}
+textarea{height:84px;font-size:13px}button{border:1px solid #2c695d;color:#105045;cursor:pointer;background:white;border-radius:8px;padding:10px 15px;margin:4px 8px 0 0;font:600 15px system-ui}
+#generate{background:#0b6350;color:white;margin:20px 4px 0 0}button:hover{box-shadow:inset 0 0 0 2px #94bab0}
+:focus-visible{outline:3px solid #db8c23;outline-offset:2px}output{display:block;font-weight:600;color:#864417;margin:12px 0}
+code{overflow-wrap:anywhere}#result{border-top:1px solid #b1c9bc;padding-top:12px}
+</style>
+<main>
+<small>Benefits Helper · protocol 1</small>
+<h1>Pair your private tracker</h1>
+<p>Use your own Sheet and Apps Script deployment. This file works offline. Keep the generated values private.</p>
+<label for="device">Installation code from Tampermonkey Storage</label>
+<input autocomplete="off" spellcheck="false" id="device" placeholder="p_…">
+<label for="sheet">Private spreadsheet URL</label>
+<input autocomplete="off" spellcheck="false" id="sheet" placeholder="https://docs.google.com/spreadsheets/d/…/edit">
+<label for="deployment">Apps Script web app URL</label>
+<input autocomplete="off" spellcheck="false" id="deployment" placeholder="https://script.google.com/macros/s/…/exec">
+<button id="generate" type="button">Generate pairing</button>
+<button id="clear" type="button">Clear</button>
+<output role="status" id="status"></output>
+<div id="result" hidden>
+<p>Use both values from this pairing. Paste them only into the two locations below. Clear the clipboard and close this file afterwards.</p>
+<label for="server">1. Apps Script · <code>ABM_SETUP</code> script property</label>
+<textarea spellcheck="false" readonly id="server" autocomplete="off"></textarea>
+<button type="button" data-select="server">Select setup value</button>
+<label for="client">2. Tampermonkey Storage · <code>abm.google.pair</code> object</label>
+<textarea spellcheck="false" readonly id="client" autocomplete="off"></textarea>
+<button type="button" data-select="client">Select device value</button>
+</div>
+</main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('')
+function wipe(all) {
+  for (const id of all?['device','sheet','deployment','client','server']:['client','server']) el(id).value=''
+  el('result').hidden=true
+  el('status').textContent=''
+}
+for(const input of document.querySelectorAll('input')) input.oninput=()=>wipe(false)
+for(const btn of document.querySelectorAll('[data-select]')) btn.onclick=()=>el(btn.dataset.select).select()
+el('clear').onclick=()=>{wipe(true);el('device').focus()}
+addEventListener('pagehide',()=>wipe(true))
+el('generate').onclick=()=>{
+  if (location.protocol!=='file:' || self!==top || !window.isSecureContext) {
+    el('status').textContent='Open the downloaded file directly on this device.'
+    return
+  }
+  const device=el('device').value.trim()
+  const sheet=el('sheet').value.trim().match(/^https:\/\/docs\.google\.com\/spreadsheets\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{25,100})(?:\/edit)?(?:[?#].*)?$/)?.[1]
+  const deployment=el('deployment').value.trim().match(/^https:\/\/script\.google\.com\/macros\/s\/([a-zA-Z0-9_-]{25,180})\/exec$/)?.[1]
+  if (!/^p_[a-f0-9]{32}$/.test(device) || !sheet || !deployment) {
+    el('status').textContent='Check the installation code, Sheet URL and web app /exec URL.'
+    return
+  }
+  if (!el('result').hidden && !confirm('Replace both generated values?')) return
+  const config={protocol:1,device,sheet,epoch:'p_'+random(16),secret:random(32)}
+  el('server').value=JSON.stringify({...config,seal:random(32)})
+  el('client').value=JSON.stringify({...config,deployment})
+  el('result').hidden=false
+  el('status').textContent='Pairing ready. Keep both values private.'
+  el('server').focus()
+}
+</script>
+</html>

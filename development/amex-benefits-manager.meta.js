@@ -1,12 +1,17 @@
 // ==UserScript==
 // @name         Amex Benefits Manager · development
 // @namespace    urn:amex-benefits-manager:development
-// @version      0.4.1
-// @description  Automatic read-only benefits dashboard. Revision 8f7053b7a4a467c3fc4bd45a8b21e2fa201a5092
+// @version      0.5.0
+// @description  Automatic read-only benefits dashboard. Revision 13019d948639ee818cde7b4a7f4e25a3602a0ba1
 // @match        https://global.americanexpress.com/*
 // @run-at       document-idle
 // @noframes
-// @grant        unsafeWindow
+// @sandbox      DOM
+// @grant        GM_info
+// @grant        GM_addElement
+// @grant        GM_xmlhttpRequest
+// @connect      script.google.com
+// @connect      script.googleusercontent.com
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_deleteValue
