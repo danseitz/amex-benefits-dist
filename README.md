@@ -1,10 +1,12 @@
-# Benefits Helper
+# Amex Benefits Tracker
 
-A read-only Tampermonkey dashboard for monitoring American Express benefits. Development **0.5.3** adds a remaining-credit pie by card, matching airline colors, compact reading ages and a single-card refresh beside the pencil. It keeps reported balances above the usual allowance and identifies unreadable amounts locally. Clear a nickname and save to return to the official card name. The optional Google Sheets tracker starts disconnected and requires isolated execution. Use only with accounts and activity you are authorized to manage.
+A read-only Tampermonkey dashboard for monitoring American Express benefits. Development **0.6.0** adds private device pairing and a simpler drawer. Use Settings for automatic reading and temporary clearing. Undo appears briefly after a change. The installation is still called Amex Benefits Manager. Optional Google sync starts disconnected and requires isolated Tampermonkey execution. Use only with accounts and activity you are authorized to manage.
 
 - [Install or update the development userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js)
 - [Set up your own private Google Sheet](google/google-sheets-setup.md)
-- [Apps Script source](google/Code.gs) · [Manifest](google/appsscript.json) · [Offline pairing file](google/pair.html) · [Protocol 1](google/protocol.md)
+- [Apps Script source](google/Code.gs) · [Manifest](google/appsscript.json) · [Offline pairing file](google/pair.html) · [Protocols 1 and 2](google/protocol.md)
+
+Already connected on one computer? [Update the existing Apps Script deployment](google/google-sheets-setup.md#already-connected-on-one-computer) once. Then **Copy invite** on your original computer, **Join tracker** on the new one, compare codes, approve and **Finish joining**. The ten-minute invite is private. Approval grants read and update access to selected logins, including hidden credits. Use a separate deployment for each owner.
 
 The local tracker is optional and accessible without a passcode in your browser profile. Turning on Google sync is a separate choice. You supply your own private spreadsheet, standalone Apps Script project and publishing installation. No shared account, hosted backend or AI service is involved.
 

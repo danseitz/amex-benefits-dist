@@ -1,4 +1,4 @@
-// Benefits Helper · connector 1 · e25ae6ffcc6be7f6a9f2688bc151659585148fb1
+// Amex Benefits Tracker · connector 2 · e10caa33db29ad6291fb304521996d140fee3cda
 var Abm = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -210,7 +210,7 @@ var Abm = (() => {
   var sheetKey = (s) => typeof s === "string" && /^[a-zA-Z0-9_-]{25,100}$/.test(s);
   var stamp = (sheet, body) => "abm-publish-v1\n" + sheet + "\n" + body;
   var receipt = (sheet, body) => "abm-receipt-v1\n" + sheet + "\n" + body;
-  var errors = ["AUTH", "VERSION", "INVALID_ARCHIVE", "BUSY", "SIZE", "SEQUENCE", "ORDER", "DAMAGED", "QUOTA", "SERVER"];
+  var errors = ["AUTH", "VERSION", "INVALID_ARCHIVE", "BUSY", "SIZE", "SEQUENCE", "ORDER", "DAMAGED", "QUOTA", "SERVER", "CONFLICT", "LIMIT", "SCOPE"];
   function parseEnvelope(text, limit = maxPayload + 12e4) {
     if (typeof text !== "string" || text.length > limit) throw Error("SIZE");
     const e = JSON.parse(text);
@@ -267,6 +267,66 @@ var Abm = (() => {
         aliases: [{ card: id(2), benefit: id(6), value: "Equinox Credit" }]
       }
     }] };
+  }
+
+  // src/device-protocol.mjs
+  var wireLimit = 24e5;
+  var maxDevices = 5;
+  var lifetimeMs = 6e5;
+  var message = (sheet, body) => "abt-devices-v2\n" + sheet + "\n" + body;
+  var answer = (sheet, body) => "abt-result-v2\n" + sheet + "\n" + body;
+  var inviteLabel = (sheet, id) => "abt-invite-v2\n" + sheet + "\n" + id;
+  var deviceLabel = (sheet, d) => ["abt-device-v2", sheet, d.device, d.epoch, d.seed].join("\n");
+  var projection = (logins) => "abt-sheet-v2\n" + JSON.stringify(logins);
+  var codeLabel = "abt-compare-v2";
+  var codeText = (mac2) => mac2.slice(0, 8).toUpperCase().replace(/^(....)/, "$1-");
+  var deviceCode = (x) => typeof x === "string" && /^[0-9A-F]{4}-[0-9A-F]{4}$/.test(x);
+  function partner(d) {
+    return exact(d, "device epoch code") && portableId(d.device) && portableId(d.epoch) && deviceCode(d.code);
+  }
+  function ciphertext(x, max = 115e4) {
+    return typeof x === "string" && x.length >= 40 && x.length <= max && x.length % 4 === 0 && !/[^a-zA-Z0-9+/=]/.test(x) && !x.slice(0, -2).includes("=");
+  }
+  var positive = (x) => Number.isSafeInteger(x) && x > 0;
+  function check2(ok) {
+    if (!ok) throw Error("INVALID_ARCHIVE");
+  }
+  function validAction(r) {
+    if (r?.protocol !== 2) throw Error("VERSION");
+    check2(exact(r, "protocol operation sequence device epoch type data") && portableId(r.operation) && positive(r.sequence) && portableId(r.device) && portableId(r.epoch));
+    const d = r.data;
+    switch (r.type) {
+      case "start":
+      case "devices":
+      case "pull":
+        check2(d === null);
+        break;
+      case "invite":
+      case "cancel":
+        check2(exact(d, "id") && portableId(d.id));
+        break;
+      case "claim":
+        check2(exact(d, "id seed") && portableId(d.id) && secretKey(d.seed) && r.sequence === 1);
+        break;
+      case "approve":
+        check2(exact(d, "id partner wrap") && portableId(d.id) && partner(d.partner) && ciphertext(d.wrap, 256));
+        break;
+      case "revoke":
+        check2(partner(d));
+        break;
+      case "push":
+        check2(exact(d, "revision archive pack") && positive(d.revision));
+        if (d.archive === null) check2(d.pack === null);
+        else {
+          check2(ciphertext(d.pack));
+          if (JSON.stringify(d.archive).length > maxPayload) throw Error("SIZE");
+          validateArchive(d.archive);
+        }
+        break;
+      default:
+        throw Error("VERSION");
+    }
+    return r;
   }
 
   // integrations/google-apps-script/workbook.mjs
@@ -337,8 +397,8 @@ var Abm = (() => {
     } };
   }
   function advance(previous, request, proof, now) {
-    const same = previous?.ack?.epoch === request.epoch;
-    const last = same ? previous.ack.sequence : 0;
+    const same2 = previous?.ack?.epoch === request.epoch;
+    const last = same2 ? previous.ack.sequence : 0;
     if (request.sequence <= last) {
       if (request.sequence === last && previous.proof === proof && acceptedAck(request, previous.ack)) return previous;
       throw Error("SEQUENCE");
@@ -352,7 +412,7 @@ var Abm = (() => {
       past: previous?.past ?? []
     };
     if (request.type === "test") return next;
-    if (!same) throw Error("SEQUENCE");
+    if (!same2) throw Error("SEQUENCE");
     const rows = periodRows(next);
     const byId = new Map(next.latest?.logins.map((l) => [l.id, l]));
     for (const login of request.archive.logins) byId.set(login.id, mergeLogin(byId.get(login.id), login, now, next.sync));
@@ -586,12 +646,133 @@ var Abm = (() => {
     return state;
   }
 
+  // integrations/google-apps-script/devices.mjs
+  var member = ({ device, epoch, code }) => ({ device, epoch, code });
+  var same = (a, b) => a?.device === b.device && a?.epoch === b.epoch;
+  var matches = (a, b) => same(a, b) && a.code === b.code;
+  function directory(team) {
+    const i = team.invite;
+    const candidate = i?.candidate;
+    return { devices: team.devices.map(member), invite: i ? {
+      id: i.id,
+      expires: i.expires,
+      candidate: candidate ? { partner: member(candidate), seed: candidate.seed } : null
+    } : null };
+  }
+  function authorize(o, e, r, mac2, verify2, now) {
+    if (!o?.active || !validOwner({ ...o, protocol }) || ![protocol, 2].includes(o.protocol)) throw Error("AUTH");
+    const team = o.team;
+    const owner = same(o, r);
+    let secret;
+    if (owner) secret = o.secret;
+    else if (r.type === "claim") {
+      const i = team?.invite;
+      if (!i || r.data?.id !== i.id || i.expires <= now || i.candidate || r.device === o.device || team.devices.some((d) => d.device === r.device)) throw Error("AUTH");
+      secret = mac2(o.secret, inviteLabel(o.sheet, i.id));
+    } else {
+      if (!["pull", "push"].includes(r.type)) throw Error("AUTH");
+      secret = team?.devices.find((x) => same(x, r))?.secret;
+    }
+    if (!secret || owner && r.type === "claim" || !team && r.type !== "start") throw Error("AUTH");
+    verify2(mac2(secret, (r.type === "start" ? stamp : message)(o.sheet, e.body)), e.proof);
+    return secret;
+  }
+  function exchange(o, r, peer, mac2, save2, now) {
+    const seal = (text) => mac2(o.seal, "abm-state-v1\n" + o.sheet + "\n" + text);
+    const rows = checkTabs(o);
+    const before = recover(o, seal);
+    if (!before?.latest || before.ack.epoch !== o.epoch) throw Error("SEQUENCE");
+    const revision = before.ack.sequence;
+    const scope = before.sharing;
+    if (r.type === "pull") {
+      if (revision > o.high) {
+        o.high = revision;
+        save2(o);
+      }
+      const logins2 = scope?.ids.map((id) => before.latest.logins.find((l) => l.id === id));
+      const check3 = scope?.pack ? mac2(peer?.secret ?? o.secret, projection(logins2)) : null;
+      return { revision, pack: scope?.pack ?? null, wrap: peer?.wrap ?? null, check: check3 };
+    }
+    const { archive, pack } = r.data;
+    if (r.data.revision !== revision) throw Error("CONFLICT");
+    const logins = archive?.logins ?? [];
+    const ids = logins.map((l) => l.id);
+    if (peer && (!ids.length || !scope || ids.length !== scope.ids.length || ids.some((id) => !scope.ids.includes(id)))) throw Error("SCOPE");
+    for (const login of logins) {
+      const old = before.latest.logins.find((l) => l.id === login.id);
+      if (old?.cards.some((c) => !login.cards.some((x) => x.id === c.id))) throw Error("ORDER");
+    }
+    const next = advance(before, {
+      protocol,
+      epoch: o.epoch,
+      device: o.device,
+      sequence: revision + 1,
+      operation: r.operation,
+      type: archive ? "publish" : "test",
+      archive
+    }, seal(r.operation), now);
+    next.sharing = { ids, pack };
+    commit(o, rows, next, null, seal);
+    o.high = revision + 1;
+    save2(o);
+    return { revision: o.high };
+  }
+  function operate(o, r, secret, mac2, save2, now) {
+    validAction(r);
+    if (r.type === "start" && !o.team) {
+      if (!o.high) throw Error("SEQUENCE");
+      o.team = { sequence: 0, devices: [], invite: null };
+      o.protocol = 2;
+    }
+    const team = o.team, i = team.invite;
+    const peer = team.devices.find((d2) => same(d2, r));
+    const actor = peer ?? team;
+    if (i && i.expires <= now) team.invite = null;
+    let result;
+    const d = r.data;
+    if (r.type === "claim") {
+      const { device: device2, epoch: epoch2 } = r;
+      const seed = d.seed;
+      const key2 = mac2(secret, deviceLabel(o.sheet, { device: device2, epoch: epoch2, seed }));
+      const code = codeText(mac2(key2, codeLabel));
+      if (team.devices.some((x) => x.code === code)) throw Error("AUTH");
+      i.candidate = { device: device2, epoch: epoch2, code, seed, secret: key2 };
+      save2(o);
+      result = { code, expires: i.expires };
+      secret = key2;
+    } else {
+      if (r.sequence <= actor.sequence) throw Error("SEQUENCE");
+      actor.sequence = r.sequence;
+      if (r.type === "invite") {
+        if (team.devices.length >= maxDevices) throw Error("LIMIT");
+        team.invite = { id: d.id, expires: now + lifetimeMs, candidate: null };
+      } else if (r.type === "cancel") {
+        if (team.invite && d.id !== team.invite.id) throw Error("CONFLICT");
+        team.invite = null;
+      } else if (r.type === "approve") {
+        const candidate = team.invite?.candidate;
+        if (!candidate || i.id !== d.id || !matches(candidate, d.partner) || team.devices.length >= maxDevices) throw Error("AUTH");
+        team.devices.push({ ...d.partner, secret: candidate.secret, wrap: d.wrap, sequence: 1 });
+        team.invite = null;
+      } else if (r.type === "revoke") {
+        if (!team.devices.some((x) => matches(x, d))) throw Error("CONFLICT");
+        team.devices = team.devices.filter((x) => !matches(x, d));
+      }
+      save2(o);
+      result = ["pull", "push"].includes(r.type) ? exchange(o, r, peer, mac2, save2, now) : directory(team);
+    }
+    const { protocol: version, operation, device, epoch, sequence, type } = r;
+    const body = JSON.stringify({ protocol: version, operation, device, epoch, sequence, type, at: now, result });
+    return { body, proof: mac2(secret, answer(o.sheet, body)) };
+  }
+
   // integrations/google-apps-script/endpoint.mjs
   var key = "ABM_OWNER";
   var properties = () => PropertiesService.getScriptProperties();
   var read = () => JSON.parse(properties().getProperty(key) || "null");
   function save(owner) {
     const value = JSON.stringify(owner);
+    if (value.length > 8800) throw Error("SIZE");
     properties().setProperty(key, value);
     if (properties().getProperty(key) !== value) throw Error("SERVER");
   }
@@ -610,8 +791,11 @@ var Abm = (() => {
   function authenticate(o, e) {
     if (!o?.active || !validOwner(o)) throw Error("AUTH");
     const want = mac(o.secret, stamp(o.sheet, e.body));
+    verify(want, e.proof);
+  }
+  function verify(want, proof) {
     let mismatch = 0;
-    for (let i = 0; i < want.length; i++) mismatch |= want.charCodeAt(i) ^ e.proof.charCodeAt(i);
+    for (let i = 0; i < want.length; i++) mismatch |= want.charCodeAt(i) ^ proof.charCodeAt(i);
     if (mismatch) throw Error("AUTH");
   }
   function json(data) {
@@ -620,10 +804,25 @@ var Abm = (() => {
   function post(event) {
     try {
       if (event?.queryString || event?.postData?.type?.split(";")[0] !== "application/json") throw Error("AUTH");
-      const e = parseEnvelope(event.postData.contents);
+      const e = parseEnvelope(event.postData.contents, wireLimit);
+      let request;
+      try {
+        request = JSON.parse(e.body);
+      } catch {
+        throw Error("AUTH");
+      }
+      if (request?.protocol === 2) {
+        authorize(read(), e, request, mac, verify, Date.now());
+        return locked(() => {
+          const owner = read(), now = Date.now();
+          const secret = authorize(owner, e, request, mac, verify, now);
+          return json(operate(owner, request, secret, mac, save, now));
+        });
+      }
+      if (event.postData.contents.length > maxPayload + 12e4) throw Error("SIZE");
       if (e.body.length > maxPayload) throw Error("SIZE");
       authenticate(read(), e);
-      const r = validRequest(JSON.parse(e.body));
+      const r = validRequest(request);
       return locked(() => {
         const owner = read();
         authenticate(owner, e);
@@ -669,7 +868,7 @@ var Abm = (() => {
   function stop() {
     const o = read();
     if (!o) throw Error("No publisher configured");
-    const disabled = { ...o, secret: null, active: false };
+    const disabled = { ...o, secret: null, active: false, team: null };
     save(disabled);
     properties().deleteProperty("ABM_SETUP");
     return disabled;

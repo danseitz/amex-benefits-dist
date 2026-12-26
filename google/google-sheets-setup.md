@@ -1,36 +1,66 @@
-# Set up your own private Google tracker
+# Set up your private Google tracker
 
-**Benefits Helper development 0.5.3 · Apps Script connector 1 · archive 1**
+**Amex Benefits Tracker development 0.6.0 · Apps Script connector 2 · archive 1**
 
-Start in **Benefits Helper → Settings → Connect Google Sheets**. You’ll need two URLs from Google. Benefits Helper takes care of the installation ID and generates your publishing key. Each person needs their own private spreadsheet, standalone Apps Script project, deployment and browser installation.
+For viewing only, open your private spreadsheet while signed into Google. You can read it without Amex or Tampermonkey. To use the full tracker on another browser and send updates back, follow the pairing steps below.
 
-**Already connected?** Keep your current pairing. To sync balances above the normal allowance, update the existing deployment with the 0.5.3 connector using [the Apps Script dashboard](https://script.google.com/home) and the update steps below. The browser update alone cannot change your Google project.
+[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.0** and open Amex normally. Use only with accounts and activity you are authorized to manage.
 
-**Validation status** — Tested with fictional pages, a simulated Google service and a local model of the spreadsheet formulas. You still need to check Google consent, deployment, redirects, quotas and the resulting Sheet in your account.
+**Test status**
+
+Two isolated browser installations completed the steps against a simulated connector and fictional accounts. Google consent, deployment, real redirects, quotas and your private Sheet still need your check.
+
+## Already connected on one computer
+
+1. Keep a private backup of Tampermonkey and the Sheet. Note the active deployment version. Wait for current sync to finish.
+2. In **Amex Benefits Tracker → Settings → Google Sheets**, expand the status line, then **Update connector → Copy Code.gs**. Open your [existing Apps Script project](https://script.google.com/home). Choose **Editor → Code.gs**, replace its contents and save. The manifest and Google scope are unchanged from 0.5.3.
+3. Choose **Deploy → Manage deployments**, select your existing web app, click the pencil, then **Version → New version → Deploy**. Keep the same URL, owner, permissions, Script Properties and Sheet. **Skip activatePublisher** on an existing connection.
+4. Choose **Sync now** on your original computer and check the Sheet. If you have only tested the example, [choose your logins](#6-choose-what-syncs) and complete one sync first.
+
+A browser update cannot update Apps Script. Connector 2 still accepts your existing single-device publishing setup. Copying the first invite switches the project to device sync. Older userscripts can no longer publish to that project.
+
+## Pair another device
+
+**Keep this invite private.** It lets a device request access to your private Sheet through your connector. Approval lets it read and update all currently selected logins and future selections, including hidden cards and credits, nicknames, masked last five, airline, enrollment, dates and amounts. It grants no Google Drive sharing rights. Never send anyone an invite, sign-in code, storage value or screenshot of these steps. A friend needs their own project.
+
+1. **Original browser** — In **Settings → Google Sheets**, check the saved selection, then choose **Copy invite**. The invite works once and expires in ten minutes. Transfer it privately between your own devices.
+2. **New browser** — Open the tracker on a supported signed-in Amex page. On first use choose **Not now** if asked about saving. Open **Settings → Google Sheets → Connect Google Sheets → Join tracker**. Paste once into the browser prompt. Clear the clipboard and its history on both devices. You do not need to enter a Sheet URL, paste an owner key or deploy a second project.
+3. **Original browser** — Choose **Check request**. Compare the full code on both screens. Only choose **Approve device** if the codes match and you initiated the request. If the code differs or the invite was exposed, choose **Cancel invite**. Start over with a new invite.
+4. **New browser** — Choose **Finish joining**. The saved tracker opens. Compare a nickname, hidden credit and observation time. Rename a card, choose **Sync now**, then **Sync now** on the original device and check the change. Undo your test edit if needed.
+
+Joining enables local saving on the new browser until you turn it off or clear it. Earlier local copies stay separate if they have different device bindings. Start with a fresh browser profile to avoid a second local copy of the same login. Saved readings do not populate the current Amex visit.
+
+Each approved device has a separate key. The original one controls the selection and up to five additional devices. Use **Revoke** beside the matching device code to stop future connector access. If the code was approved in error, revoke immediately. Previously downloaded copies remain on that device until cleared. The Sheet itself stays restricted to its Google sharing settings.
+
+Normal completed collections for included logins sync automatically. Use **Sync now** to fetch changes between runs or after editing a setting. There is no polling or extra Amex read. **Save selection** on the original device changes what is available after the next successful sync. Exclusion preserves prior Sheet rows and local copies. To cut access immediately, revoke the device.
+
+## First connection for a new owner
+
+Each owner creates a separate private spreadsheet and standalone Apps Script project. Never reuse another person’s invite, setup value or deployment.
 
 ## 1. Open setup
 
-[Install or update the development userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on a trusted computer. Confirm **0.5.3** in Tampermonkey. Keep only one edition enabled. Sign in to Amex normally and open the Google section in Settings. Use only with accounts and activity you are authorized to manage.
+Choose **Amex Benefits Tracker → Settings → Google Sheets → Connect Google Sheets**. Use the steps under **Or create a new tracker**.
 
 If you see **Local only**, open **Tampermonkey Dashboard → Settings**. Set Config mode to **Advanced**, then **Security → Sandbox Mode → All**. Save and reload once. This affects all scripts in the profile. Note the previous setting or use a separate profile. If publishing remains unavailable, keep using the local tracker.
 
 ## 2. Create a private Sheet and project
 
-1. Click **Create a private Sheet** or open [Sheets](https://sheets.new/). Leave **Share → General access** restricted to you. Under **File → Settings** choose the US locale and your benefit calendar’s time zone. Copy the spreadsheet edit URL. In Benefits Helper use **Add Sheet URL**.
-2. Choose **Open Apps Script** or open [Apps Script](https://script.google.com/home). Create a **New project** and keep it private. In Benefits Helper choose **Copy Code.gs**. Paste over the starter file and save.
-3. In **Project Settings** enable **Show “appsscript.json” manifest file in editor**. Use **Copy appsscript.json** to replace the manifest. Save. This enables Sheets API v4 under Services. If using a custom Cloud project, also enable its Sheets API.
+1. Click **Create a private Sheet** or open [Sheets](https://sheets.new/). Leave **Share → General access** restricted to you. Under **File → Settings** choose the US locale and your benefit calendar’s time zone. Copy the spreadsheet edit URL. In Amex Benefits Tracker use **Add Sheet URL**.
+2. Choose **Open Apps Script** or open [Apps Script](https://script.google.com/home). Create a **New project** and keep it private. In Amex Benefits Tracker choose **Copy Code.gs**. Paste over the starter file and save.
+3. Choose the **Project Settings** gear on the left. Under **General settings**, check **Show “appsscript.json” manifest file in editor**. Return to the **Editor** icon and click **appsscript.json** in Files. Use **Copy appsscript.json** to replace its contents. Save. This enables Sheets API v4 under Services. If using a custom Cloud project, also enable its Sheets API.
 
 ## 3. Deploy the web app
 
-1. Select **Deploy → New deployment → Web app**. Choose **Execute as me** and **Who has access → Anyone**. This lets the script send signed requests without Google sign-in. The spreadsheet and project stay private. Anonymous requests can consume quota. The web app has no data-reading endpoint.
+1. Select **Deploy → New deployment → Web app**. Choose **Execute as me** and **Who has access → Anyone**. This lets the script send signed requests without Google sign-in. The spreadsheet and project stay private. Anonymous requests can consume quota. The URL by itself grants no tracker access. The connector requires signed requests, including for retrieval.
 2. Authorize your own project. The [spreadsheets scope](https://developers.google.com/workspace/sheets/api/scopes) grants broad read/write access to your spreadsheets. The connector restricts writes to its configured tracker. Stop if the project, permissions or publisher look wrong.
-3. Copy the web app URL ending in **/exec**, then click **Add web app URL** in Benefits Helper. A test URL ending in /dev cannot work. If your administrator does not allow anonymous web apps, leave publishing disabled.
+3. Copy the web app URL ending in **/exec**, then click **Add web app URL** in Amex Benefits Tracker. A test URL ending in /dev cannot work. If your administrator does not allow anonymous web apps, leave publishing disabled.
 
 ## 4. Pair once
 
 1. In Apps Script open **Project Settings → Script Properties → Add script property**. Enter **ABM_SETUP** as the property name.
-2. In Benefits Helper click **Copy setup value**. Paste once into that private property’s **Value** field. Save, then clear the clipboard and any clipboard history. Never paste the value into the Amex page, Sheet, source code, chat or console.
-3. In the Apps Script editor select **activatePublisher** and click **Run**. This initializes the tracker and consumes the temporary property. Keep ABM_OWNER private. The browser stores its key in Tampermonkey. Google tokens stay in Apps Script. Keep browser backups and clipboard sync private.
+2. In Amex Benefits Tracker click **Copy setup value**. Paste once into that private property’s **Value** field. Save, then clear the clipboard and any clipboard history. Never paste the value into the Amex page, Sheet, source code, chat or console.
+3. Click **Code.gs** in the Apps Script editor. Open the function dropdown beside **Debug** (it may show **doPost**), choose **activatePublisher** and click **Run**. This initializes the tracker and consumes the temporary property. Keep ABM_OWNER private. The browser stores its key in Tampermonkey. Google tokens stay in Apps Script. Keep browser backups and clipboard sync private.
 
 **Manual fallback** if copying is blocked. Use the same release’s [Code.gs](Code.gs) and [appsscript.json](appsscript.json) directly. For key setup use **Copy ID** or find the installation ID in Tampermonkey Storage under `abm.google.device`. Download [pair.html](pair.html) and open it locally from disk. Enter that ID and the two URLs. **Generate pairing** creates two values. Put the first in ABM_SETUP and run activatePublisher. In Tampermonkey’s Storage editor replace only the null `abm.google.pair` with the second JSON object. Save, clear the helper and clipboard, then reload. Never replace an active pair. Disconnect and revoke it first.
 
@@ -46,7 +76,7 @@ Keep every login unchecked until the example and revocation checks pass.
 
 ## 6. Choose what syncs
 
-1. Enable the **Amex Benefit Tracker** on this device if needed. It retains the latest accepted reading per login and exact card until cleared or revoked. Anyone using that browser profile on a supported ready page can open it without a passcode. Name each login in Settings to distinguish them. The live drawer still expires after 30 minutes. A silent session change can escape detection. Stop if the wrong cards appear.
+1. Enable the **Amex Benefits Tracker** on this device if needed. It retains the latest accepted reading per login and exact card until cleared or revoked. Anyone using that browser profile on a supported ready page can open it without a passcode. Name each login in Settings to distinguish them. The live drawer still expires after 30 minutes. A silent session change can escape detection. Stop if the wrong cards appear.
 2. In the Google section check the logins to include and confirm that you checked your private Example tab. Choose **Enable sync**. The first publish uses saved readings. This includes hidden cards and credits, names, masked last five, enrollment, reported airline, dates and amounts. Search filters do not limit this selection.
 3. Check **Last synced** and open the spreadsheet. Compare **Cards → Last observed from Amex** with a local collection time. A failed update leaves the earlier successful observation in place. Check **Summary**, **Credits** and **History**. The Credits tab has filters. Blank amounts are unavailable. A genuine reported zero stays zero. Dates and usage come from Amex. The Sheet calendar controls the current display.
 4. Ordinary completed collections publish automatically for included logins. **Sync now** sends saved readings and pending changes without reading Amex. Use it for nickname and visibility changes between runs. Signing into another Amex login normally makes it eligible for selection after successful local collection. Newly discovered logins start excluded.
@@ -54,7 +84,7 @@ Keep every login unchecked until the example and revocation checks pass.
 
 ## Updates and troubleshooting
 
-A Tampermonkey update does **not** redeploy Apps Script. In Settings use **Update connector** for the two copy buttons. Check [protocol and limits](protocol.md) before updating. Keep a private backup of the Sheet and a local **Download JSON** archive. Replace both source files in the existing private project from the compatible release. Save, then use **Deploy → Manage deployments → Edit → New version → Deploy**. Keep the same deployment, owner, access setting, Script Properties and Sheet. Pause publishing by unchecking every selected login and choosing **Save selection** before an upgrade. Repeat the fictional test before restoring selections. Record the prior deployment version so you can select it again if needed.
+Use the [existing connection steps](#already-connected-on-one-computer) for an upgrade from 0.5.3. For future updates check [compatibility and limits](protocol.md), keep private backups and deploy the corresponding Apps Script version. Before first pairing, the previous connector can still be selected in **Manage deployments**. Once device sync starts, keep a compatible version. If needed, stop sync and revoke access in Apps Script before restoring a compatible build. Never restore old Script Properties or an earlier hidden tab to roll back a permission change.
 
 | Message or problem | What to do |
 | --- | --- |
@@ -65,14 +95,19 @@ A Tampermonkey update does **not** redeploy Apps Script. In Settings use **Updat
 | Update the Apps Script deployment | The protocol is incompatible. Deploy the matching release before retrying. Local collection remains available. |
 | Sync failed, quota reached or tracker busy | Wait until the indicated retry time. Use **Sync now** after recovery. A lost acknowledgement can be retried safely. Avoid repeated clicks. |
 | Earlier observation rejected, size limit or damaged tabs | Pause sync. Preserve the Sheet and private JSON file. Check the managed tabs and version. Do not modify sequence numbers or copy display cells into the archive. |
+| No Copy invite | Check the original installation, local saving, at least one selected login and a successful sync. Finish any pending upload first. |
+| No approval or expired invite | Use Check request on the original device. If needed cancel, disconnect the waiting browser, copy a new invite and compare again. Copy invite again does not extend the deadline. |
+| Tracker changed | Use Sync now to fetch the newer version and reapply pending changes. |
+| Both devices edited the same setting | Review your changes. Choose Use synced edits or Keep my edits for the conflicting fields. Independent fields merge automatically. |
 | Unexpected rows or scope | Stop collection, disconnect, revoke the publisher and check the private tracker before continuing. |
 
 ## Disconnect, recover or remove data
 
-- **Disconnect** forgets the local pairing and pending uploads. The local tracker and Sheet stay intact. A request already accepted by the server can finish. **revokePublisher** in the script editor blocks that key on the server. Rotate after any possible exposure. Reconnect using a fresh pair.
+- **Disconnect** forgets this browser’s pairing and pending uploads. The local tracker and Sheet stay intact. An already accepted request can finish. Revoke other devices before disconnecting the original browser.
+- **Revocation and rotation** — Use **Revoke** on the original browser to block one device. For a lost owner browser or exposed setup key, run **revokePublisher** in the Apps Script editor immediately. This blocks the owner, all paired devices and pending invites. With the original installation still available, disconnect and repeat initial pairing and the example with fresh credentials. Reinvite devices individually. Without the original installation, keep the existing Sheet for reference and start a new private project.
 - **Clear this login**, **Turn off & erase** and **Delete all local data** disconnect publishing and discard queued work. They do not delete the Sheet or files you downloaded. Clearing the device removes its installation identity. A replacement device cannot take over this archive. Keep the old tracker read-only and start with a new private project and Sheet. A cleared login gets a new portable identity if collected again. Avoid publishing it into the old Sheet as a duplicate.
-- **Download JSON** covers all saved local logins and preferences. **Open JSON** imports a validated file into a temporary, read-only history viewer. It never associates the archive with an active Amex session or enables publishing. Full device restore is outside this release.
-- **Delete the managed cloud data** only if you intend to remove it. First disconnect. In Script Properties set `ABM_CONFIRM_DELETE` to `DELETE MANAGED TABS`. In the editor run **deleteTrackerData**. This revokes the publisher first and retires the workspace, so old queued operations cannot recreate the rows. Notes and unrelated tabs stay intact. If Sheets refuses deletion the publisher stays blocked. Check the destination before trying again.
+- **Download JSON** covers all saved local logins and preferences. **Open JSON** imports a validated file into a temporary, read-only history viewer. It never associates the archive with an active Amex session or enables publishing. Only an approved device invite retrieves editable selected records. Layout and temporary visits stay local.
+- **Delete the managed cloud data** only if you intend to remove it. First disconnect. In Script Properties set `ABM_CONFIRM_DELETE` to `DELETE MANAGED TABS`. In the editor run **deleteTrackerData**. This revokes all publishers first and retires the workspace, so old queued operations cannot recreate the rows. Notes and unrelated tabs stay intact. If Sheets refuses deletion the publisher stays blocked. Check the destination before trying again.
 - **Disable the web app** in **Deploy → Manage deployments → Archive**. To remove the entire tracker, also delete the Sheet and script project from your Google account and handle Trash, version history and backups according to your retention needs. Google may keep revisions or copies. Deleting tabs alone cannot remove those copies.
 
 [Google web apps](https://developers.google.com/apps-script/guides/web) · [Sheets API](https://developers.google.com/apps-script/advanced/sheets) · [Google quotas](https://developers.google.com/apps-script/guides/services/quotas) · [Tampermonkey requests](https://www.tampermonkey.net/documentation.php?locale=en&q=GM_xmlhttpRequest)
