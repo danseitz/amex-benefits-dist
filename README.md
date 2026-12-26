@@ -1,6 +1,6 @@
 # Benefits Helper
 
-A read-only Tampermonkey dashboard for monitoring American Express benefits. Development **0.5.0** includes an optional personal Google Sheets tracker. The Google connection starts off. Use only with accounts and activity you are authorized to manage.
+A read-only Tampermonkey dashboard for monitoring American Express benefits. Development **0.5.1** restores the launcher under Tampermonkey’s default settings. The optional Google Sheets tracker starts disconnected and requires isolated execution. Use only with accounts and activity you are authorized to manage.
 
 - [Install or update the development userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js)
 - [Set up your own private Google Sheet](google/google-sheets-setup.md)

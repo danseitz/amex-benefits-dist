@@ -1,6 +1,6 @@
 # Personal tracker protocol 1
 
-Benefits Helper development 0.5.0, Apps Script connector 1 and archive `abm` version 1 work together. One publishing installation and one private spreadsheet per project. Devices reading the spreadsheet do not need Amex or the script. [Setup and recovery](google-sheets-setup.md).
+Benefits Helper development 0.5.1 uses Apps Script connector 1 and archive `abm` version 1, unchanged from 0.5.0. One publishing installation and one private spreadsheet per project. Devices reading the spreadsheet do not need Amex or the script. [Setup and recovery](google-sheets-setup.md).
 
 ## Boundaries
 

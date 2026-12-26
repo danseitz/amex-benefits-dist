@@ -1,19 +1,21 @@
 # Set up your own private Google tracker
 
-**Benefits Helper development 0.5.0 · Apps Script connector 1 · archive 1**
+**Benefits Helper development 0.5.1 · Apps Script connector 1 · archive 1**
 
 Use one publishing installation for your own Amex logins. After setup you can read your private spreadsheet anywhere you can sign in to Google. A friend needs their own installation, private Sheet, standalone script, deployment and keys. Never exchange pairing values, copied browser storage or a populated Sheet.
 
-**Validation status** — The packaged workflow has been exercised with fictional data in Chrome, simulated Tampermonkey APIs and an in-process Apps Script and Sheets test service. Native Tampermonkey pairing, your Google consent screen, actual redirect, spreadsheet formulas, quotas and live card data still need the owner checks below. Keep real sync off until the example and revocation checks pass.
+**Validation status** — The launcher and connection choices were tested in Tampermonkey 5.5.1 on fictional pages. The publishing tests use simulated manager APIs and an in-process Apps Script and Sheets service. Pairing, Google consent, actual redirects, spreadsheet formulas, quotas and live card data still need the owner checks below. Keep real sync off until the example and revocation checks pass.
 
 ## 1. Prepare your browser
 
 1. Use a private browser profile on a trusted computer, current Chrome and current Tampermonkey. Allow user scripts as required by your browser. Use this tool only for authorized read-only activity on your accounts.
-2. [Install the development userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) or update the existing development installation. Confirm **0.5.0** and keep only one edition enabled. An earlier feed cannot pair.
+2. [Install the development userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) or update the existing development installation. Confirm **0.5.1** and keep only one edition enabled. This fixes the missing launcher in 0.5.0 with Tampermonkey’s default settings. Keep existing storage and connector 1. No Google redeployment is required for this update.
 3. Sign in to Amex normally. The dashboard reads eligible cards automatically unless disabled. Open **Benefits Helper → Settings**. Saving the local tracker and sending to Google are separate choices. Neither is needed for the fictional test. You can leave the local tracker off until step 6.
 4. Expand **Connect Google Sheets**. Click **Prepare installation**. In the Tampermonkey dashboard open the installed script’s **Storage** tab. If needed, choose **Settings → Config mode → Advanced** in Tampermonkey first. Find the `abm.google.device` value beginning with `p_`. Copy just that installation code. Leave the rest of storage alone.
 
-If Settings says **Local only**, the isolated runtime could not be established. Keep using the local features. Do not paste credentials into Amex, the browser console, the userscript source, screenshots or a support report. If your manager lacks a private Storage editor, stop before generating a key.
+If Settings says **Local only**, the dashboard works but publishing is locked. To use Google with Tampermonkey 5.5.1, open its Dashboard → Settings, choose **Advanced** for Config mode, then **Security → Sandbox Mode → All**. Save that section and reload the overview once. This setting applies to every userscript in that browser profile. Record the old setting so you can restore it. A separate browser profile is an option if you prefer to keep other scripts untouched. If **Connect Google Sheets** still does not appear, stop before pairing. Do not change the site's security policy.
+
+Never paste credentials into Amex, the browser console, the userscript source, screenshots or a support report. If your manager lacks a private Storage editor, stop before generating a key.
 
 ## 2. Create the private destination
 
@@ -63,7 +65,7 @@ A Tampermonkey update does **not** redeploy Apps Script. Check [protocol and lim
 
 | Message or problem | What to do |
 | --- | --- |
-| Local only or no Storage tab | Check the Tampermonkey version, advanced mode and isolated DOM execution. Keep credentials out of the page. |
+| Local only or no Storage tab | Follow the browser steps above. Leave publishing off until Tampermonkey provides isolated execution and its Storage editor. |
 | Check pairing | Check both generated values, the same device code and the saved Storage object. Rotate if in doubt. |
 | Check deployment access or no confirmed receipt | Check the exact `/exec` URL, anonymous access, both Google host permissions and installed version. A login page is never success. |
 | Reconnect Google | Check owner authorization, rotation and revocation. Test again with the example. Never send a Google token. |
