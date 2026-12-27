@@ -1,10 +1,10 @@
 # Set up your private Google tracker
 
-**Amex Benefits Tracker development 0.6.3 · Apps Script connector 2 · archive 1**
+**Amex Benefits Tracker development 0.6.4 · Apps Script connector 2 · archive 1**
 
 For viewing only, open your private spreadsheet while signed into Google. You can read it without Amex or Tampermonkey. To use the full tracker on another browser and send updates back, follow the pairing steps below.
 
-[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.3** and open Amex normally. Use only with accounts and activity you are authorized to manage.
+[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.4** and open Amex normally. Use only with accounts and activity you are authorized to manage.
 
 **Test status**
 
