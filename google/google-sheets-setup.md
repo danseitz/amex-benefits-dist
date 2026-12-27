@@ -1,10 +1,10 @@
 # Set up your private Google tracker
 
-**Amex Benefits Tracker development 0.6.1 · Apps Script connector 2 · archive 1**
+**Amex Benefits Tracker development 0.6.2 · Apps Script connector 2 · archive 1**
 
 For viewing only, open your private spreadsheet while signed into Google. You can read it without Amex or Tampermonkey. To use the full tracker on another browser and send updates back, follow the pairing steps below.
 
-[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.1** and open Amex normally. Use only with accounts and activity you are authorized to manage.
+[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.2** and open Amex normally. Use only with accounts and activity you are authorized to manage.
 
 **Test status**
 
@@ -12,7 +12,7 @@ Two isolated browser installations completed the steps against a simulated conne
 
 ## Already connected on one computer
 
-If you already deployed connector 2 with 0.6.0, update only the userscript. No Google changes are needed. Stay on iPad is an experimental local reader. Google pairing still requires isolated Tampermonkey.
+If you already deployed connector 2 with 0.6.0 or 0.6.1, update only the userscript. No Google changes are needed. Stay on iPad is an experimental local reader. Google pairing still requires isolated Tampermonkey.
 
 To upgrade from connector 1, follow these steps.
 
