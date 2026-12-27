@@ -1,16 +1,20 @@
 # Set up your private Google tracker
 
-**Amex Benefits Tracker development 0.6.0 · Apps Script connector 2 · archive 1**
+**Amex Benefits Tracker development 0.6.1 · Apps Script connector 2 · archive 1**
 
 For viewing only, open your private spreadsheet while signed into Google. You can read it without Amex or Tampermonkey. To use the full tracker on another browser and send updates back, follow the pairing steps below.
 
-[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.0** and open Amex normally. Use only with accounts and activity you are authorized to manage.
+[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.1** and open Amex normally. Use only with accounts and activity you are authorized to manage.
 
 **Test status**
 
 Two isolated browser installations completed the steps against a simulated connector and fictional accounts. Google consent, deployment, real redirects, quotas and your private Sheet still need your check.
 
 ## Already connected on one computer
+
+If you already deployed connector 2 with 0.6.0, update only the userscript. No Google changes are needed. Stay on iPad is an experimental local reader. Google pairing still requires isolated Tampermonkey.
+
+To upgrade from connector 1, follow these steps.
 
 1. Keep a private backup of Tampermonkey and the Sheet. Note the active deployment version. Wait for current sync to finish.
 2. In **Amex Benefits Tracker → Settings → Google Sheets**, expand the status line, then **Update connector → Copy Code.gs**. Open your [existing Apps Script project](https://script.google.com/home). Choose **Editor → Code.gs**, replace its contents and save. The manifest and Google scope are unchanged from 0.5.3.

@@ -1,6 +1,6 @@
 # Personal tracker protocols
 
-Amex Benefits Tracker development 0.6.0 uses connector 2 and portable archive `abm` version 1. A private Sheet can be read on any device with the owner’s Google access. No shared server is involved. [Setup and recovery](google-sheets-setup.md).
+Amex Benefits Tracker development 0.6.1 uses connector 2 and portable archive `abm` version 1. A private Sheet can be read on any device with the owner’s Google access. No shared server is involved. [Setup and recovery](google-sheets-setup.md).
 
 ## Boundaries
 
