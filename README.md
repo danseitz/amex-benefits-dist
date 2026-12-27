@@ -1,6 +1,6 @@
 # Amex Benefits Tracker
 
-A read-only Tampermonkey dashboard for monitoring American Express benefits. Development **0.6.2** improves app detection and separates the startup codes for Stay on iPad. Native Stay support is still experimental. Leave Google disconnected there. Existing connector 2 installations need no redeployment. Use Settings for automatic reading and temporary clearing. Undo appears briefly after a change. The installation is still called Amex Benefits Manager. Optional Google sync starts disconnected and requires isolated Tampermonkey execution. Use only with accounts and activity you are authorized to manage.
+A read-only Tampermonkey dashboard for monitoring American Express benefits. Development **0.6.3** lets the local reader start on iPad when the extension omits its name. Stay support is experimental. In Stay, keep Auto and document-idle, choose Not now for saving and leave Google disconnected. Existing connector 2 installations need no redeployment. Use Settings for automatic reading and temporary clearing. Undo appears briefly after a change. The installation is still called Amex Benefits Manager. Optional Google sync starts disconnected and requires isolated Tampermonkey execution. Use only with accounts and activity you are authorized to manage.
 
 - [Install or update the development userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js)
 - [Set up your own private Google Sheet](google/google-sheets-setup.md)
