@@ -1,6 +1,6 @@
 # Personal tracker protocols
 
-Amex Benefits Tracker development 0.6.4 uses connector 2 and portable archive `abm` version 1. A private Sheet can be read on any device with the owner’s Google access. No shared server is involved. [Setup and recovery](google-sheets-setup.md).
+Amex Benefits Tracker development 0.6.5 uses connector 2 and portable archive `abm` version 1. A private Sheet can be read on any device with the owner’s Google access. No shared server is involved. Neither the optional airline action preference nor its one-use handoff is a connector field. The airline field contains the last observed selection only. [Setup and recovery](google-sheets-setup.md).
 
 ## Boundaries
 
@@ -8,7 +8,7 @@ A separate opt-in saves the latest complete matched observation locally. Google 
 
 ## Connector 2 and approved devices
 
-**Compatibility.** Development 0.6.0 through 0.6.4 use connector 2. Version 1 requests still work until the owner explicitly starts device sync. The first Copy invite upgrades the active owner configuration. After this, version 1 writes cannot replace newer shared records. Updating the browser alone does not update a deployment. One original installation and up to five approved devices can use a private tracker. Different owners use different deployments.
+**Compatibility.** Development 0.6.0 through 0.6.5 use connector 2. Version 1 requests still work until the owner explicitly starts device sync. The first Copy invite upgrades the active owner configuration. After this, version 1 writes cannot replace newer shared records. Updating the browser alone does not update a deployment. One original installation and up to five approved devices can use a private tracker. Different owners use different deployments.
 
 **Transport.** The same two Google destinations, anonymous HTTPS POST, JSON envelope, exact callback origin and path, HMAC-SHA-256 and signed receipt validation apply. Operations contain exactly `protocol` (2), `device`, `epoch`, `sequence`, `operation`, `type` and `data`. Each device uses its own credential and a positive counter advanced durably before transmission. The server authenticates before and inside a script lock, authorizes the role and consumes the counter before any Sheet read. A repeated signed read receives no data. The owner’s initial `start` uses the version 1 request domain so a compatible older deployment can report VERSION. Other requests use `abt-devices-v2` and replies use `abt-result-v2`, each followed by a newline, the configured Sheet ID, another newline and the exact body. Replies bind protocol, device, epoch, sequence, operation, type, server time and the typed result. Errors never count as success.
 

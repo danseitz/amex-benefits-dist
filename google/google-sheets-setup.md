@@ -1,10 +1,10 @@
 # Set up your private Google tracker
 
-**Amex Benefits Tracker development 0.6.4 · Apps Script connector 2 · archive 1**
+**Amex Benefits Tracker development 0.6.5 · Apps Script connector 2 · archive 1**
 
 For viewing only, open your private spreadsheet while signed into Google. You can read it without Amex or Tampermonkey. To use the full tracker on another browser and send updates back, follow the pairing steps below.
 
-[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.4** and open Amex normally. Use only with accounts and activity you are authorized to manage.
+[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.5** and open Amex normally. Use only with accounts and activity you are authorized to manage.
 
 **Test status**
 
@@ -12,7 +12,7 @@ Two isolated browser installations completed the steps against a simulated conne
 
 ## Already connected on one computer
 
-If you already deployed connector 2 with 0.6.0 through 0.6.2, update only the userscript. No Google changes are needed. Stay on iPad is an experimental local reader. Google pairing still requires isolated Tampermonkey.
+If you already deployed connector 2 with 0.6.0 through 0.6.4, update only the userscript. No Google changes are needed. Google pairing still requires isolated Tampermonkey. The optional [single-card airline setting](../README.md) stays on this browser and is never enabled by joining or restoring a tracker.
 
 To upgrade from connector 1, follow these steps.
 
@@ -110,7 +110,7 @@ Use the [existing connection steps](#already-connected-on-one-computer) for an u
 - **Disconnect** forgets this browser’s pairing and pending uploads. The local tracker and Sheet stay intact. An already accepted request can finish. Revoke other devices before disconnecting the original browser.
 - **Revocation and rotation** — Use **Revoke** on the original browser to block one device. For a lost owner browser or exposed setup key, run **revokePublisher** in the Apps Script editor immediately. This blocks the owner, all paired devices and pending invites. With the original installation still available, disconnect and repeat initial pairing and the example with fresh credentials. Reinvite devices individually. Without the original installation, keep the existing Sheet for reference and start a new private project.
 - **Clear this login**, **Turn off & erase** and **Delete all local data** disconnect publishing and discard queued work. They do not delete the Sheet or files you downloaded. Clearing the device removes its installation identity. A replacement device cannot take over this archive. Keep the old tracker read-only and start with a new private project and Sheet. A cleared login gets a new portable identity if collected again. Avoid publishing it into the old Sheet as a duplicate.
-- **Download JSON** covers all saved local logins and preferences. **Open JSON** imports a validated file into a temporary, read-only history viewer. It never associates the archive with an active Amex session or enables publishing. Only an approved device invite retrieves editable selected records. Layout and temporary visits stay local.
+- **Download JSON** covers all saved local logins and preferences. **Open JSON** imports a validated file into a temporary, read-only history viewer. It never associates the archive with an active Amex session or enables publishing. Only an approved device invite retrieves editable selected records. Layout, enrollment mode, handoffs and temporary visits stay local.
 - **Delete the managed cloud data** only if you intend to remove it. First disconnect. In Script Properties set `ABM_CONFIRM_DELETE` to `DELETE MANAGED TABS`. In the editor run **deleteTrackerData**. This revokes all publishers first and retires the workspace, so old queued operations cannot recreate the rows. Notes and unrelated tabs stay intact. If Sheets refuses deletion the publisher stays blocked. Check the destination before trying again.
 - **Disable the web app** in **Deploy → Manage deployments → Archive**. To remove the entire tracker, also delete the Sheet and script project from your Google account and handle Trash, version history and backups according to your retention needs. Google may keep revisions or copies. Deleting tabs alone cannot remove those copies.
 

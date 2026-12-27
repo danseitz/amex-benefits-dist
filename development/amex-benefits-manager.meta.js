@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Amex Benefits Manager · development
 // @namespace    urn:amex-benefits-manager:development
-// @version      0.6.4
-// @description  Automatic read-only benefits dashboard. Revision c7980cf1c141989f0d3b332e3aa0f92f06776bda
+// @version      0.6.5
+// @description  Benefits dashboard with optional user-confirmed airline enrollment. Revision a7ec07be963239ce4d5dc9d456668f8184a107ed
 // @match        https://global.americanexpress.com/*
 // @run-at       document-idle
 // @noframes

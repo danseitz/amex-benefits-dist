@@ -1,4 +1,4 @@
-// Amex Benefits Tracker · connector 2 · c7980cf1c141989f0d3b332e3aa0f92f06776bda
+// Amex Benefits Tracker · connector 2 · a7ec07be963239ce4d5dc9d456668f8184a107ed
 var Abm = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
