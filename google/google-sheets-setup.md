@@ -1,10 +1,10 @@
 # Set up your private Google tracker
 
-**Amex Benefits Tracker development 0.6.5 · Apps Script connector 2 · archive 1**
+**Amex Benefits Tracker development 0.6.6 · Apps Script connector 2 · archive 1**
 
 For viewing only, open your private spreadsheet while signed into Google. You can read it without Amex or Tampermonkey. To use the full tracker on another browser and send updates back, follow the pairing steps below.
 
-[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.5** and open Amex normally. Use only with accounts and activity you are authorized to manage.
+[Install or update the userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js) on each trusted computer. The Tampermonkey entry remains **Amex Benefits Manager**. Keep one edition enabled. Check **0.6.6** and open Amex normally. Use only with accounts and activity you are authorized to manage.
 
 **Test status**
 
@@ -12,7 +12,7 @@ Two isolated browser installations completed the steps against a simulated conne
 
 ## Already connected on one computer
 
-If you already deployed connector 2 with 0.6.0 through 0.6.4, update only the userscript. No Google changes are needed. Google pairing still requires isolated Tampermonkey. The optional [single-card airline setting](../README.md) stays on this browser and is never enabled by joining or restoring a tracker.
+If you already deployed connector 2 with 0.6.0 through 0.6.5, update only the userscript. No Google changes are needed. Google pairing still requires isolated Tampermonkey. The optional [single-card airline setting](../README.md) stays on this browser and is never enabled by joining or restoring a tracker.
 
 To upgrade from connector 1, follow these steps.
 
@@ -28,9 +28,9 @@ A browser update cannot update Apps Script. Connector 2 still accepts your exist
 **Keep this invite private.** It lets a device request access to your private Sheet through your connector. Approval lets it read and update all currently selected logins and future selections, including hidden cards and credits, nicknames, masked last five, airline, enrollment, dates and amounts. It grants no Google Drive sharing rights. Never send anyone an invite, sign-in code, storage value or screenshot of these steps. A friend needs their own project.
 
 1. **Original browser** — In **Settings → Google Sheets**, check the saved selection, then choose **Copy invite**. The invite works once and expires in ten minutes. Transfer it privately between your own devices.
-2. **New browser** — Open the tracker on a supported signed-in Amex page. On first use choose **Not now** if asked about saving. Open **Settings → Google Sheets → Connect Google Sheets → Join tracker**. Paste once into the browser prompt. Clear the clipboard and its history on both devices. You do not need to enter a Sheet URL, paste an owner key or deploy a second project.
+2. **New browser** — Open the tracker on a supported signed-in Amex page. You can leave saving off until pairing. Open **Settings → Google Sheets → Connect Google Sheets → Join tracker**. Paste once into the browser prompt. Clear the clipboard and its history on both devices. You do not need to enter a Sheet URL, paste an owner key or deploy a second project.
 3. **Original browser** — Choose **Check request**. Compare the full code on both screens. Only choose **Approve device** if the codes match and you initiated the request. If the code differs or the invite was exposed, choose **Cancel invite**. Start over with a new invite.
-4. **New browser** — Choose **Finish joining**. The saved tracker opens. Compare a nickname, hidden credit and observation time. Rename a card, choose **Sync now**, then **Sync now** on the original device and check the change. Undo your test edit if needed.
+4. **New browser** — Choose **Finish joining**. Benefit Explorer opens. Compare a nickname, hidden credit and observation time. Rename a card, choose **Sync now**, then **Sync now** on the original device and check the change. Undo your test edit if needed.
 
 Joining enables local saving on the new browser until you turn it off or clear it. Earlier local copies stay separate if they have different device bindings. Start with a fresh browser profile to avoid a second local copy of the same login. Saved readings do not populate the current Amex visit.
 
@@ -80,7 +80,7 @@ Keep every login unchecked until the example and revocation checks pass.
 
 ## 6. Choose what syncs
 
-1. Enable the **Amex Benefits Tracker** on this device if needed. It retains the latest accepted reading per login and exact card until cleared or revoked. Anyone using that browser profile on a supported ready page can open it without a passcode. Name each login in Settings to distinguish them. The live drawer still expires after 30 minutes. A silent session change can escape detection. Stop if the wrong cards appear.
+1. Choose **Settings → Enable saving** if needed. Open **Benefit Explorer** in Settings to browse saved readings. It retains the latest accepted reading per login and exact card until cleared or revoked. Anyone using that browser profile on a supported ready page can open it without a passcode. Name each login in Settings to distinguish them. The live drawer still expires after 30 minutes. A silent session change can escape detection. Stop if the wrong cards appear.
 2. In the Google section check the logins to include and confirm that you checked your private Example tab. Choose **Enable sync**. The first publish uses saved readings. This includes hidden cards and credits, names, masked last five, enrollment, reported airline, dates and amounts. Search filters do not limit this selection.
 3. Check **Last synced** and open the spreadsheet. Compare **Cards → Last observed from Amex** with a local collection time. A failed update leaves the earlier successful observation in place. Check **Summary**, **Credits** and **History**. The Credits tab has filters. Blank amounts are unavailable. A genuine reported zero stays zero. Dates and usage come from Amex. The Sheet calendar controls the current display.
 4. Ordinary completed collections publish automatically for included logins. **Sync now** sends saved readings and pending changes without reading Amex. Use it for nickname and visibility changes between runs. Signing into another Amex login normally makes it eligible for selection after successful local collection. Newly discovered logins start excluded.
@@ -110,7 +110,7 @@ Use the [existing connection steps](#already-connected-on-one-computer) for an u
 - **Disconnect** forgets this browser’s pairing and pending uploads. The local tracker and Sheet stay intact. An already accepted request can finish. Revoke other devices before disconnecting the original browser.
 - **Revocation and rotation** — Use **Revoke** on the original browser to block one device. For a lost owner browser or exposed setup key, run **revokePublisher** in the Apps Script editor immediately. This blocks the owner, all paired devices and pending invites. With the original installation still available, disconnect and repeat initial pairing and the example with fresh credentials. Reinvite devices individually. Without the original installation, keep the existing Sheet for reference and start a new private project.
 - **Clear this login**, **Turn off & erase** and **Delete all local data** disconnect publishing and discard queued work. They do not delete the Sheet or files you downloaded. Clearing the device removes its installation identity. A replacement device cannot take over this archive. Keep the old tracker read-only and start with a new private project and Sheet. A cleared login gets a new portable identity if collected again. Avoid publishing it into the old Sheet as a duplicate.
-- **Download JSON** covers all saved local logins and preferences. **Open JSON** imports a validated file into a temporary, read-only history viewer. It never associates the archive with an active Amex session or enables publishing. Only an approved device invite retrieves editable selected records. Layout, enrollment mode, handoffs and temporary visits stay local.
+- **Download JSON** covers all saved local logins and their portable preferences. **Open JSON** imports a validated file into a temporary, read-only history viewer. It never associates the archive with an active Amex session or enables publishing. Only an approved device invite retrieves editable selected records. Layout, enrollment mode, handoffs, temporary visits, the Explorer usage filter and **Settings → Credit names** stay local. A device name applies across logins in this browser profile. Card and login overrides still sync and take precedence. Use **Reset** on a name or **Delete all local data** to remove a device name.
 - **Delete the managed cloud data** only if you intend to remove it. First disconnect. In Script Properties set `ABM_CONFIRM_DELETE` to `DELETE MANAGED TABS`. In the editor run **deleteTrackerData**. This revokes all publishers first and retires the workspace, so old queued operations cannot recreate the rows. Notes and unrelated tabs stay intact. If Sheets refuses deletion the publisher stays blocked. Check the destination before trying again.
 - **Disable the web app** in **Deploy → Manage deployments → Archive**. To remove the entire tracker, also delete the Sheet and script project from your Google account and handle Trash, version history and backups according to your retention needs. Google may keep revisions or copies. Deleting tabs alone cannot remove those copies.
 

@@ -1,6 +1,24 @@
 # Amex Benefits Tracker
 
-A Tampermonkey dashboard for monitoring American Express benefits. Development **0.6.5** adds **Quick enroll** for a currently matched card with an explicitly unselected airline. Collection remains read-only. Use only with accounts and actions you are authorized to manage.
+Development **0.6.6** is a desktop Tampermonkey dashboard for American Express benefits. The installer is still called Amex Benefits Manager.
+
+- [Install or update the development userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js)
+- [Set up your own private Google Sheet](google/google-sheets-setup.md)
+- [Apps Script source](google/Code.gs) · [Manifest](google/appsscript.json) · [Offline pairing file](google/pair.html) · [Protocols 1 and 2](google/protocol.md)
+
+## Track and compare
+
+Sign in normally. **Amex Benefits Tracker** reads eligible cards automatically by default. Change **Read automatically** in Settings. Reading and saving are separate. New installations keep readings temporary until you enable saving or approve Google device pairing. Upgrading preserves your current choice.
+
+Choose **Settings → Enable saving** to keep the latest complete readings for all local logins until erased. Anyone using the same browser profile on a supported, ready page can open them without a passcode. **Settings → Open Benefit Explorer** shows the full-screen comparison. Switch between **By card** and **By credit**.
+
+- **Hide** applies to one card or a matching credit within a single login. Use **Undo** or **Hidden credits** to restore it. These choices also apply in the drawer.
+- **Hide fully used** and **Hide over** filter the visible amounts and pie. At 90%, a credit exactly 90% used remains visible. Explorer remembers its filter separately from each login’s drawer. Full exports include hidden and filtered readings.
+- **Settings → Credit names** lets you search and rename collected credits, even when hidden. A device name applies to the same program across logins in this installation. Specific card and login names take priority. Device names appear in readable reports and stay out of Google sync and JSON archives.
+
+## Airline selection
+
+Collection is read-only. **Quick enroll** is available only for a fresh, matched card with an explicitly unselected airline. Use only with accounts and actions you are authorized to manage.
 
 **Settings → Benefit enrollment** is local to this login on this browser.
 
@@ -11,15 +29,13 @@ The handoff lasts at most two minutes and the reading must be under five minutes
 
 Check the outcome on Amex and refresh just that card in the tracker. A click cannot establish success. If a response is unclear, check with Amex before trying again. No automatic resubmission or bulk enrollment. The new workflow has been exercised on fictional forms. Live compatibility is unconfirmed.
 
-iPad support is experimental. A stalled overview can show **Copy details** for one minute. Only technical startup outcomes are copied. If the browser blocks page access, respect the restriction. On an untested manager, choose Not now for saving and leave Google disconnected. Existing connector 2 installations need no redeployment. The installation is still called Amex Benefits Manager. Optional Google sync starts disconnected and requires isolated Tampermonkey execution.
+## Optional Google sync
 
-- [Install or update the development userscript](https://raw.githubusercontent.com/danseitz/amex-benefits-dist/main/development/amex-benefits-manager.user.js)
-- [Set up your own private Google Sheet](google/google-sheets-setup.md)
-- [Apps Script source](google/Code.gs) · [Manifest](google/appsscript.json) · [Offline pairing file](google/pair.html) · [Protocols 1 and 2](google/protocol.md)
+Google sync starts disconnected and requires isolated Tampermonkey execution. Existing connector 2 installations need no redeployment. If you use connector 1, [update the existing Apps Script deployment](google/google-sheets-setup.md#already-connected-on-one-computer) before pairing.
 
-Already connected on one computer? [Update the existing Apps Script deployment](google/google-sheets-setup.md#already-connected-on-one-computer) once. Then **Copy invite** on your original computer, **Join tracker** on the new one, compare codes, approve and **Finish joining**. The ten-minute invite is private. Approval grants read and update access to selected logins, including hidden credits. Use a separate deployment for each owner.
+Choose **Copy invite** on your original computer, **Join tracker** on the new one, compare codes, approve and **Finish joining**. The ten-minute invite is private. Approval grants read and update access to selected logins, including hidden credits. Use a separate deployment for each owner.
 
-The local tracker is optional and accessible without a passcode in your browser profile. Turning on Google sync is a separate choice. You supply your own private spreadsheet, standalone Apps Script project and publishing installation. No shared account, hosted backend or AI service is involved.
+You supply your own private spreadsheet, standalone Apps Script project and publishing installation. No shared account, hosted backend or AI service is involved.
 
 The script checks observed account and card consistency. A silent change of login can escape detection. Always check that the displayed cards belong to the intended login. Stop if anything looks wrong. Never share private archives, browser storage, setup values or account screenshots.
 
